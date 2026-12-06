@@ -35,7 +35,7 @@ def imageToPixels(path: str, champion: bool, skipBlack: bool = True):
 
 
 def sendPixels(pixels):
-    ESP32_IP = "192.168.178.61"  # Replace with the IP printed in Serial Monitor
+    ESP32_IP = "192.168.178.183"#"192.168.178.61"  # Replace with the IP printed in Serial Monitor
 
     # Send pixels and clear the screen first using ?clear=1
     response = requests.post(f"http://{ESP32_IP}/pixels", json={"pixels": pixels},  timeout=5)
