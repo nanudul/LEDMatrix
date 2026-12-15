@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageSequence
 
-ESP32_IP = "192.168.178.183"#"192.168.178.61"
+ESP32_IP = "192.168.178.61" #"192.168.178.183"
 ESP32_PORT = 4210
 WIDTH = 64
 HEIGHT = 64

@@ -1,3 +1,5 @@
+from asyncio.windows_events import NULL
+
 import requests
 import urllib3
 
@@ -14,7 +16,7 @@ def getCurrentPlayerName():
   except requests.exceptions.RequestException:
     return None
 
-def getCurrentChampionAndTeammatesAndTeam(activeName):
+def getCurrentChampionAndTeammatesAndTeam():
   championName = None
   teamName = None
   teammates = []
@@ -23,7 +25,7 @@ def getCurrentChampionAndTeammatesAndTeam(activeName):
 
     for player in players:
       playerName = player.get("riotIdGameName") or player.get("summonerName")
-      if playerName == activeName:
+      if playerName == getCurrentPlayerName():
         championName = player.get("championName")
         teamName = player.get("team")
 
@@ -53,17 +55,29 @@ def getEvents(lastEventId, currentPlayerName, teammates, dragonsAlly, dragonsEne
     events = requests.get(f"{BASE_URL}/eventdata", verify=False, timeout=1).json()
     if len(events.get("Events")) >= lastEventId + 2:
       event = events.get("Events")[lastEventId + 1]
-      if event.get("eventName") == "MinionsSpawning":
+      #print(event)
+      if event.get("EventName") == "GameEnd":
+        print(event)
+        if event.get("Result") == "Win":
+          return lastEventId + 1, "Win", dragonsAlly, dragonsEnemy
+        elif event.get("Result") == "Lose":
+          return lastEventId + 1, "Loss", dragonsAlly, dragonsEnemy
+      if event.get("EventName") == "MinionsSpawning":
         print(event)
         return lastEventId + 1, "MinionsSpawning", dragonsAlly, dragonsEnemy
       if event.get("KillerName") == currentPlayerName:
-        print(event)
         if event.get("EventName") == "ChampionKill":
           if len(events.get("Events")) <= lastEventId + 2:
+            print(event)
             return lastEventId + 1, "ChampionKill", dragonsAlly, dragonsEnemy
           elif events.get("Events")[lastEventId + 2].get("EventName") != "Multikill":
+            if events.get("Events")[lastEventId + 2].get("EventName") == "FirstBlood" and events.get("Events")[lastEventId + 2].get("Recipient") == currentPlayerName:
+              print(events.get("Events")[lastEventId + 2])
+              return lastEventId + 1, "FirstBlood", dragonsAlly, dragonsEnemy
+            print(event)
             return lastEventId + 1, "ChampionKill", dragonsAlly, dragonsEnemy
           else:
+            print(events.get("Events")[lastEventId + 2])
             return lastEventId + 2, "Multikill" + str(events.get("Events")[lastEventId + 2].get("KillStreak")), dragonsAlly, dragonsEnemy
       if event.get("KillerName") == "V9NTRIX" and event.get("EventName") == "ChampionKill":
         print(event)

@@ -2,6 +2,9 @@ import requests
 from PIL import Image
 from pathlib import Path
 
+
+ESP32_IP = "192.168.178.61" #"192.168.178.183"
+
 def imageToPixels(path: str, champion: bool, skipBlack: bool = True):
     # Bild öffnen, in RGB umwandeln und exakt auf 64x64 skalieren
     try:
@@ -11,10 +14,10 @@ def imageToPixels(path: str, champion: bool, skipBlack: bool = True):
         if champion:
             pathSplit = path.split("_", 1)
             actualSkinNumber = int(pathSplit[1].split(".", 1)[0])
-            root = Path(path.split("/", 1)[0] + "/")
+            root = Path(path.split("/", 2)[0] + "/" + path.split("/", 2)[1] + "/")
             entries = root.rglob("*")
-            skinsList = [entry for entry in entries if entry.name.startswith(pathSplit[0].split("/", 1)[1])]
-            highestSkinMatch = -1
+            skinsList = [entry for entry in entries if entry.name.startswith(pathSplit[0].split("Icons/", 1)[1])]
+            highestSkinMatch = 0
             for skin in skinsList:
                 skinNumber = int(skin.name.split("_", 1)[1].split(".", 1)[0])
                 if actualSkinNumber > skinNumber > highestSkinMatch:
@@ -35,8 +38,7 @@ def imageToPixels(path: str, champion: bool, skipBlack: bool = True):
 
 
 def sendPixels(pixels):
-    ESP32_IP = "192.168.178.183"#"192.168.178.61"  # Replace with the IP printed in Serial Monitor
+    requests.post(f"http://{ESP32_IP}/pixels", json={"pixels": pixels},  timeout=5)
 
-    # Send pixels and clear the screen first using ?clear=1
-    response = requests.post(f"http://{ESP32_IP}/pixels", json={"pixels": pixels},  timeout=5)
-    #print("POST /pixels:", response.status_code, response.text)
+def clear():
+     requests.post(f"http://{ESP32_IP}/clear",  timeout=5)
